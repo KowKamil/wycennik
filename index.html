@@ -25,7 +25,7 @@ button{cursor:pointer;border:0;background:none}
 h1{font-size:30px;font-weight:800;letter-spacing:-.02em;margin:22px 0 4px}
 .sub{color:var(--mute);margin:0 0 16px;font-size:15px}
 .bar{display:flex;justify-content:space-between;align-items:center;padding:14px 0 4px}
-.ghost{color:var(--accent);font-weight:600;padding:8px 4px;min-height:44px}.sheet .ghost{display:block;width:100%;text-align:center}body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;justify-content:space-between;align-items:center;background:var(--bg);margin:0 -16px;padding:4px 16px;border-bottom:1px solid var(--line)}.brand{font-weight:800;font-size:18px;letter-spacing:-.02em}.burger{min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;margin-right:-10px;border-radius:10px}.scrim{z-index:20}.drawer{width:min(340px,88%);background:var(--card);padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));overflow-y:auto}@media (prefers-reduced-motion:no-preference){.drawer{animation:slide .18s ease-out}@keyframes slide{from{transform:translateX(30px);opacity:.6}}}
+.ghost{color:var(--accent);font-weight:600;padding:8px 4px;min-height:44px}.sheet .ghost{display:block;width:100%;text-align:center}.box{background:var(--card);border-radius:12px;padding:0 14px;margin:6px 0 12px}.box summary{min-height:48px;display:flex;align-items:center;font-weight:600;cursor:pointer}.box[open]{padding-bottom:6px}.sumbox{background:var(--card);border-radius:12px;padding:8px 14px;margin:6px 0 10px}.sumbox .row{padding:4px 0}.fld textarea{width:100%;margin-top:4px;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);font:inherit;font-size:17px;color:var(--ink);resize:vertical}.fld textarea:focus{outline:0;border-color:var(--accent)}body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;justify-content:space-between;align-items:center;background:var(--bg);margin:0 -16px;padding:4px 16px;border-bottom:1px solid var(--line)}.brand{font-weight:800;font-size:18px;letter-spacing:-.02em}.burger{min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;margin-right:-10px;border-radius:10px}.scrim{z-index:20}.drawer{width:min(340px,88%);background:var(--card);padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));overflow-y:auto}@media (prefers-reduced-motion:no-preference){.drawer{animation:slide .18s ease-out}@keyframes slide{from{transform:translateX(30px);opacity:.6}}}
 .saved{color:var(--mute);font-size:14px}
 .seg{display:flex;background:var(--line);border-radius:12px;padding:3px;gap:3px;margin:12px 0 16px}
 .seg button{flex:1;padding:10px 4px;border-radius:10px;font-weight:600;font-size:14px;color:var(--mute);min-height:44px}
@@ -83,7 +83,7 @@ ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10p
 const KEY='wycennik.v1';
 const ST={planned:'Planowana',active:'W toku',archived:'Archiwum'};
 const DEF_UNITS=['godz.','dzień','m²','m³','mb','szt.','kg','km','kpl.'];let S={cur:'zł',presets:[],calcs:[],sets:[],units:[],bundles:[]};
-function load(o){S={cur:'zł',presets:[],calcs:[],sets:[],units:[],bundles:[]};if(o){if(!o.v&&o.cur==='$')o.cur='zł';S=Object.assign(S,o)}delete S.lang;S.v=3;if(!S.sets.length)S.sets=[{id:'std',name:'Standardowy'}];S.sets.forEach(s=>{if(s.id==='std'&&s.name==='Standard')s.name='Standardowy'});const UM={hour:'godz.',day:'dzień','m (linear)':'mb',piece:'szt.',set:'kpl.'},um=u=>Object.hasOwn(UM,u)?UM[u]:u;S.units=S.units.map(um);S.presets.forEach(p=>{p.unit=um(p.unit)});S.calcs.forEach(c=>c.lines.forEach(l=>{l.unit=um(l.unit)}));S.presets.forEach(p=>{if(!p.prices){p.prices={[S.sets[0].id]:p.price||0};delete p.price}});S.calcs.forEach(c=>{if(!c.set)c.set=S.sets[0].id});}
+function load(o){S={cur:'zł',presets:[],calcs:[],sets:[],units:[],bundles:[],me:{}};if(o){if(!o.v&&o.cur==='$')o.cur='zł';S=Object.assign(S,o)}delete S.lang;S.v=3;if(!S.sets.length)S.sets=[{id:'std',name:'Standardowy'}];S.sets.forEach(s=>{if(s.id==='std'&&s.name==='Standard')s.name='Standardowy'});const UM={hour:'godz.',day:'dzień','m (linear)':'mb',piece:'szt.',set:'kpl.'},um=u=>Object.hasOwn(UM,u)?UM[u]:u;S.units=S.units.map(um);S.presets.forEach(p=>{p.unit=um(p.unit)});S.calcs.forEach(c=>c.lines.forEach(l=>{l.unit=um(l.unit)}));S.presets.forEach(p=>{if(!p.prices){p.prices={[S.sets[0].id]:p.price||0};delete p.price}});S.calcs.forEach(c=>{if(!c.set)c.set=S.sets[0].id;if(c.vat===undefined)c.vat=null;if(!c.client)c.client={};if(c.note===undefined)c.note=''});if(!S.me||typeof S.me!=='object')S.me={};}
 try{const r=localStorage.getItem(KEY);load(r?JSON.parse(r):null)}catch(e){load(null)}
 let ui={tab:'calcs',filter:'current',edit:null,sheet:null,pset:null,ptab:'items',menu:false};
 const pseg=()=>`<div class="seg" role="group" aria-label="Rodzaj presetu"><button data-act="ptab" data-v="items" aria-pressed="${ui.ptab==='items'}">Pozycje pracy</button><button data-act="ptab" data-v="bundles" aria-pressed="${ui.ptab==='bundles'}">Zestawy</button></div>`;
@@ -106,7 +106,11 @@ const plu=(n,a,b,c)=>n==1?a:(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?b:c;
 const pi=n=>plu(+n,'pozycja','pozycje','pozycji');
 const money=n=>S.cur+'\u00a0'+nf.format(n||0);
 const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)&&n>=0?n:0};
-const total=c=>c.lines.reduce((a,l)=>a+l.price*l.qty,0);
+const r2=n=>Math.round((n+Number.EPSILON)*100)/100;
+const total=c=>c.lines.reduce((a,l)=>a+r2(l.price*l.qty),0);
+const vatOf=c=>c.vat==null?0:r2(total(c)*c.vat/100);
+const gross=c=>r2(total(c)+vatOf(c));
+const pct=v=>String(v).replace('.',',');
 const getCalc=()=>S.calcs.find(c=>c.id===ui.edit);
 const dt=t=>new Date(t).toLocaleDateString('pl-PL',{day:'numeric',month:'short',year:'numeric'});
 const $=s=>document.querySelector(s);
@@ -122,7 +126,7 @@ function listView(){
     body=`<div class="empty"><b>${cur?'Brak bieżących kalkulacji':'Archiwum jest puste'}</b>${cur?'Dotknij „Nowa kalkulacja”, aby wycenić pracę na podstawie presetów.':'Archiwizuj zakończone prace, aby mieć je tu pod ręką.'}</div>`;
   }else body='<ul>'+items.map(c=>`<li><div class="card ${c.status}">
     <button data-act="open" data-id="${c.id}" style="width:100%;text-align:left">
-    <div class="row"><span class="name">${esc(c.name)||'Kalkulacja bez nazwy'}</span><span class="amt num">${money(total(c))}</span></div>
+    <div class="row"><span class="name">${esc(c.name)||'Kalkulacja bez nazwy'}</span><span class="amt num">${money(gross(c))}</span></div>
     <div class="meta">${c.lines.length} ${pi(c.lines.length)} · ${dt(c.updated)} · <span class="chip ${c.status}">${ST[c.status]}</span></div></button>
     <div class="acts"><button data-act="toggleArchive" data-id="${c.id}">${c.status==='archived'?'Przywróć':'Archiwizuj'}</button>
     <button data-act="dup" data-id="${c.id}">Duplikuj</button>${c.status==='archived'?`<button data-act="ask" data-kind="calc" data-id="${c.id}" style="color:var(--danger)">Usuń</button>`:''}</div></div></li>`).join('')+'</ul>';
@@ -151,16 +155,16 @@ function editorView(){
     :`<div class="empty"><b>Brak pozycji pracy</b>Dodaj preset, a potem wpisz liczbę jednostek pracy.</div>`;
   return `<div class="bar" style="justify-content:flex-end"><span><span class="saved">Zapisano</span> <button class="ghost" data-act="pdf">Eksportuj PDF</button></span></div>
   <input class="title" id="cname" value="${esc(c.name)}" placeholder="Nazwij tę kalkulację" aria-label="Nazwa kalkulacji">
-  <div class="seg" role="group" aria-label="Status">${seg}</div><div class="lbl">Cennik</div>${rsChips(c.set,'rateSet')}${noPrice(c)}${lines}
-  <button class="add" data-act="pick">Dodaj pozycję pracy</button><button class="ghost" data-act="saveAsBundle" style="display:block;margin-top:6px">Zapisz jako zestaw</button>
+  <div class="seg" role="group" aria-label="Status">${seg}</div>${clientBox(c)}<div class="lbl">Cennik</div>${rsChips(c.set,'rateSet')}${noPrice(c)}${lines}
+  <button class="add" data-act="pick">Dodaj pozycję pracy</button><button class="ghost" data-act="saveAsBundle" style="display:block;margin-top:6px">Zapisz jako zestaw</button>${vatBox(c)}${noteBox(c)}
   <div style="margin-top:14px"><button class="danger" data-act="ask" data-kind="calc" data-id="${c.id}">Usuń kalkulację</button></div>
-  <div class="total"><span>Razem</span><b class="num" id="tot">${money(total(c))}</b></div>`;
+  <div class="total"><span id="totl">${c.vat==null?'Razem':'Razem brutto'}</span><b class="num" id="tot">${money(gross(c))}</b></div>`;
 }
 
 function sheetView(){
   const s=ui.sheet;if(!s)return '';
   let inner;
-  if(s.type==='sets')inner=setsSheet();else if(s.type==='bundle')inner=bundleSheet(s);else if(s.type==='start')inner=startSheet();else if(s.type==='pdf')inner=pdfSheet();else if(s.type==='confirm')inner=confirmSheet(s);else if(s.type==='import')inner=importSheet(s);else if(s.type==='pick'){
+  if(s.type==='sets')inner=setsSheet();else if(s.type==='bundle')inner=bundleSheet(s);else if(s.type==='start')inner=startSheet();else if(s.type==='pdf')inner=pdfSheet();else if(s.type==='confirm')inner=confirmSheet(s);else if(s.type==='import')inner=importSheet(s);else if(s.type==='me')inner=meSheet();else if(s.type==='pick'){
     inner=`<h2>Dodaj pozycję pracy</h2>`+(S.bundles.length?'<div class="lbl">Zestawy</div>'+S.bundles.map(b=>`<button class="pick" data-act="addBundle" data-id="${b.id}"><span>${esc(b.name)}<br><span class="rate">${b.items.length} ${pi(b.items.length)}, dodawane razem</span></span><b>Dodaj wszystko</b></button>`).join('')+'<div class="lbl" style="margin-top:14px">Pojedyncze pozycje</div>':'')+(S.presets.length?S.presets.map(p=>`<button class="pick" data-act="addLine" data-id="${p.id}"><span>${esc(p.name)}<br><span class="rate">za ${esc(p.unit)}</span></span><b class="num">${money(priceOf(p,getCalc().set))}</b></button>`).join('')
       :`<p class="sub">Najpierw potrzebujesz presetu.</p><button class="primary" data-act="goPresets">Utwórz preset</button>`)
       +`<button class="ghost" data-act="closeSheet" style="margin-top:8px">Zamknij</button>`;
@@ -192,7 +196,7 @@ const actions={
   tab(d){ui.tab=d.v},
   filter(d){ui.filter=d.v},
   new(){if(S.bundles.length){ui.sheet={type:'start'};return}actions.newFrom({})},
-  newFrom(d){const c={id:uid(),name:'',status:'planned',created:Date.now(),updated:Date.now(),set:S.sets[0].id,lines:[]};const b=S.bundles.find(x=>x.id===d.id);if(b)bundleLines(c,b);S.calcs.push(c);save();ui.edit=c.id;ui.sheet=null},
+  newFrom(d){const c={id:uid(),name:'',status:'planned',created:Date.now(),updated:Date.now(),set:S.sets[0].id,vat:S.me.vat??null,client:{},note:'',lines:[]};const b=S.bundles.find(x=>x.id===d.id);if(b)bundleLines(c,b);S.calcs.push(c);save();ui.edit=c.id;ui.sheet=null},
   open(d){ui.edit=d.id},
   back(){ui.edit=null},
   status(d){const c=getCalc();c.status=d.v;touch(c)},
@@ -219,13 +223,16 @@ const actions={
   ask(d){if(ui.sheet&&ui.sheet.type==='sets')applyNames();ui.sheet={type:'confirm',kind:d.kind,id:d.id,prev:ui.sheet}},
   cancelConfirm(){ui.sheet=ui.sheet.prev},
   doConfirm(){const s=ui.sheet,id=s.id;if(s.kind==='calc'){S.calcs=S.calcs.filter(c=>c.id!==id);if(ui.edit===id)ui.edit=null;toast('Kalkulacja usunięta')}else if(s.kind==='preset'){S.presets=S.presets.filter(p=>p.id!==id);toast('Preset usunięty')}else if(s.kind==='set'){S.sets=S.sets.filter(x=>x.id!==id);S.presets.forEach(p=>delete p.prices[id]);S.calcs.forEach(c=>{if(c.set===id)c.set=S.sets[0].id});toast('Cennik usunięty')}else{S.bundles=S.bundles.filter(b=>b.id!==id);toast('Zestaw usunięty')}save();ui.sheet=s.kind==='set'?s.prev:null},
-  exportData(){const d={app:'wycennik',exported:new Date().toISOString(),data:{cur:S.cur,presets:S.presets,calcs:S.calcs,sets:S.sets,units:S.units,bundles:S.bundles}};PDFR={blob:new Blob([JSON.stringify(d)],{type:'application/json'}),fn:'wycennik-'+new Date().toLocaleDateString('sv-SE')+'.json'};sendPdf().catch(e=>{if(!e||e.name==='AbortError'||e.code==='declined')return;toast('Nie udało się zapisać kopii zapasowej.')});ui.menu=false},
+  exportData(x){const d={app:'wycennik',exported:new Date().toISOString(),data:{cur:S.cur,presets:S.presets,calcs:S.calcs,sets:S.sets,units:S.units,bundles:S.bundles,me:S.me}};PDFR={blob:new Blob([JSON.stringify(d)],{type:'application/json'}),fn:'wycennik-'+new Date().toLocaleDateString('sv-SE')+'.json'};sendPdf(x.dl==='1').catch(e=>{if(!e||e.name==='AbortError'||e.code==='declined')return;toast('Nie udało się zapisać kopii zapasowej.'+(e&&e.name?' ('+e.name+')':''))});ui.menu=false},
   importData(){$('#impfile').click();return 'keep'},
   doImport(){load({...ui.sheet.data,v:3});save();ui.sheet=null;ui.edit=null;ui.pset=null;toast('Dane zaimportowane')},
+  editMe(){ui.menu=false;ui.sheet={type:'me'}},
+  saveMe(){const m={};document.querySelectorAll('[data-me]').forEach(i=>{m[i.dataset.me]=i.value.trim()});m.vat=m.vat===''?null:Math.min(100,num(m.vat));S.me=m;save();ui.sheet=null;toast('Dane zapisane')},
+  vat(d){const c=getCalc();c.vat=d.v===''?null:+d.v;touch(c)},
   menu(){ui.menu=true},
   closeMenu(){ui.menu=false},
   pdf(){exportPdf()},
-  sharePdf(){sendPdf().then(()=>{ui.sheet=null;render()}).catch(e=>{if(e&&e.name!=='AbortError')toast('Nie udało się zapisać PDF.')});return 'keep'},
+  sharePdf(d){sendPdf(d.dl==='1').then(()=>{ui.sheet=null;render()}).catch(e=>{if(e&&e.name!=='AbortError')toast('Nie udało się zapisać PDF.')});return 'keep'},
   ptab(d){ui.ptab=d.v},
   newBundle(){ui.sheet={type:'bundle',id:null,draft:{name:'',items:[]}}},
   editBundle(d){const b=S.bundles.find(x=>x.id===d.id);ui.sheet={type:'bundle',id:b.id,draft:{name:b.name,items:b.items.filter(i=>S.presets.some(p=>p.id===i.presetId)).map(i=>({...i}))}}},
@@ -239,13 +246,65 @@ let DL=null;try{if(window.claude)claude.use('downloads').then(d=>{DL=d;if(d&&doc
 let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3500)};
 async function buildPdf(pages){const NL=String.fromCharCode(10),enc=new TextEncoder(),parts=[],offs=[];let len=0;const add=d=>{const b=typeof d==='string'?enc.encode(d):d;parts.push(b);len+=b.length};const obj=(n,body)=>{offs[n]=len;add(n+' 0 obj'+NL+body+NL+'endobj'+NL)};add('%PDF-1.4'+NL);const n=pages.length;obj(1,'<</Type/Catalog/Pages 2 0 R>>');obj(2,'<</Type/Pages/Kids['+pages.map((_,i)=>(3+3*i)+' 0 R').join(' ')+']/Count '+n+'>>');for(let i=0;i<n;i++){const b=new Uint8Array(await(await new Promise(r=>pages[i].toBlob(r,'image/jpeg',.92))).arrayBuffer());const cs='q 595 0 0 842 0 0 cm /Im0 Do Q';obj(3+3*i,'<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</Im0 '+(5+3*i)+' 0 R>>>>/Contents '+(4+3*i)+' 0 R>>');obj(4+3*i,'<</Length '+cs.length+'>>'+NL+'stream'+NL+cs+NL+'endstream');offs[5+3*i]=len;add((5+3*i)+' 0 obj'+NL+'<</Type/XObject/Subtype/Image/Width '+pages[i].width+'/Height '+pages[i].height+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length '+b.length+'>>'+NL+'stream'+NL);add(b);add(NL+'endstream'+NL+'endobj'+NL)}const tot=2+3*n,x=len;let t='xref'+NL+'0 '+(tot+1)+NL+'0000000000 65535 f '+NL;for(let k=1;k<=tot;k++)t+=String(offs[k]).padStart(10,'0')+' 00000 n '+NL;add(t+'trailer'+NL+'<</Size '+(tot+1)+'/Root 1 0 R>>'+NL+'startxref'+NL+x+NL+'%%EOF');return new Blob(parts,{type:'application/pdf'})}
 let PDFR=null;
-async function sendPdf(){const {blob,fn}=PDFR;if(DL){await DL.save({filename:fn,data:blob});toast(blob.type==='application/pdf'?'PDF zapisany':'Kopia zapisana');return}const f=new File([blob],fn,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:fn});return}const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+async function sendPdf(download){const {blob,fn}=PDFR;if(DL){await DL.save({filename:fn,data:blob});toast(blob.type==='application/pdf'?'PDF zapisany':'Kopia zapisana');return}const f=new File([blob],fn,{type:blob.type});if(!download&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:fn});return}catch(e){if(e&&e.name==='AbortError')return;if(e&&e.name==='NotAllowedError'&&blob.type==='application/pdf')throw e}}const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
 const confirmSheet=s=>{let h,q,l;const nm=a=>esc(a?a.name:'');if(s.kind==='calc'){const c=S.calcs.find(x=>x.id===s.id);h='Usunąć kalkulację?';q='„'+esc((c&&c.name)||'Kalkulacja bez nazwy')+'” zostanie usunięta na stałe. Tej operacji nie można cofnąć.';l='Usuń kalkulację'}else if(s.kind==='preset'){h='Usunąć preset?';q='„'+nm(S.presets.find(x=>x.id===s.id))+'” zniknie z listy presetów. Istniejące kalkulacje zachowają swoje ceny, a zestawy pominą tę pozycję.';l='Usuń preset'}else if(s.kind==='set'){h='Usunąć cennik?';q='Cennik „'+nm(S.sets.find(x=>x.id===s.id))+'” zostanie usunięty razem ze stawkami. Kalkulacje, które go używały, przejdą na cennik „'+esc(S.sets[0].name)+'”, a ich ceny się nie zmienią.';l='Usuń cennik'}else{h='Usunąć zestaw?';q='Zestaw „'+nm(S.bundles.find(x=>x.id===s.id))+'” zostanie usunięty. Presety, z których się składał, zostają.';l='Usuń zestaw'}return `<h2>${h}</h2><p class="sub">${q}</p><button class="primary" style="background:var(--danger);color:var(--bg)" data-act="doConfirm">${l}</button><button class="ghost" data-act="cancelConfirm">Anuluj</button>`};
 const importSheet=s=>{const d=s.data,n=k=>(d[k]||[]).length,dt0=new Date(s.date),dd=isNaN(dt0)?'':' z '+dt0.toLocaleDateString('pl-PL');return `<h2>Zastąpić dane z kopii?</h2><p class="sub">Kopia${dd}. Kalkulacje: ${n('calcs')}, presety: ${n('presets')}, cenniki: ${Math.max(n('sets'),1)}, zestawy: ${n('bundles')}. Wszystkie obecne dane w aplikacji zostaną zastąpione. Tej operacji nie można cofnąć.</p><button class="primary" style="background:var(--danger);color:var(--bg)" data-act="doImport">Zastąp dane</button><button class="ghost" data-act="closeSheet">Anuluj</button>`};
 const topbar=()=>`<header class="top">${ui.edit?'<button class="ghost" data-act="back">‹ Wstecz</button>':'<span class="brand">Wycennik</span>'}<button class="burger" data-act="menu" aria-label="Menu" aria-haspopup="dialog"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></header>`;
-const menuView=()=>{if(!ui.menu)return '';const arch=S.calcs.filter(c=>c.status==='archived').length;return `<div class="scrim" data-act="closeMenu" data-scrim style="justify-content:flex-end;align-items:stretch"><aside class="drawer" role="dialog" aria-modal="true" aria-label="Menu"><div class="row" style="align-items:center"><h2 style="margin:0">Menu</h2><button class="x" data-act="closeMenu" aria-label="Zamknij menu" style="margin:0">×</button></div><div class="lbl" style="margin-top:22px">Kopia zapasowa</div><p class="sub" style="margin-bottom:10px">Eksport zapisuje wszystko, co utworzyłeś: kalkulacje (także zarchiwizowane), presety, cenniki, zestawy, własne jednostki i symbol waluty. Import zastępuje wszystkie dane w aplikacji danymi z pliku.</p><p class="hint" style="margin:0 0 14px">W aplikacji teraz: kalkulacje ${S.calcs.length} (zarchiwizowane: ${arch}), presety ${S.presets.length}, cenniki ${S.sets.length}, zestawy ${S.bundles.length}.</p><button class="primary" style="margin-top:0" data-act="exportData">Eksportuj wszystkie dane</button><button class="add" data-act="importData">Importuj dane</button><input type="file" id="impfile" accept=".json,application/json" hidden></aside></div>`};
-const pdfSheet=()=>`<h2>PDF jest gotowy</h2><p class="sub">Dotknij, aby zapisać go w Plikach lub udostępnić.</p><button class="primary" data-act="sharePdf">Zapisz lub udostępnij PDF</button><button class="ghost" data-act="closeSheet" style="display:block">Zamknij</button>`;
-async function exportPdf(){const c=getCalc();if(!c)return;toast('Przygotowuję PDF…');try{await document.fonts.load('600 20px Bricolage Grotesque','złąęćńóśźż')}catch(e){}try{const W=1240,H=1754,M=100,INK='#13232D',MU='#5A6A75',pages=[],qf=new Intl.NumberFormat('pl-PL',{maximumFractionDigits:3});let g,y;const np=()=>{const cv=document.createElement('canvas');cv.width=W;cv.height=H;g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);pages.push(cv);y=M};const ft=(w,s,col)=>{g.font=w+' '+s+'px Bricolage Grotesque,system-ui,sans-serif';g.fillStyle=col};const txt=(s,x,yy,al)=>{g.textAlign=al||'left';g.fillText(s,x,yy)};const wrap=(t,mw)=>{const out=[];let cur='';for(const w of String(t).split(' ')){const x=cur?cur+' '+w:w;if(g.measureText(x).width>mw&&cur){out.push(cur);cur=w}else cur=x}out.push(cur);return out};const head=()=>{y+=64;ft(600,22,MU);txt('Pozycja',M,y);txt('Ilość',780,y,'right');txt('Cena jedn.',970,y,'right');txt('Kwota',W-M,y,'right');y+=14;g.fillStyle=INK;g.fillRect(M,y,W-2*M,3)};np();ft(800,52,INK);wrap(c.name||'Kalkulacja bez nazwy',W-2*M).forEach(s=>{y+=62;txt(s,M,y)});const rs=S.sets.find(s=>s.id===c.set);ft(400,24,MU);y+=40;txt(ST[c.status]+', '+'cennik'+' '+(rs?rs.name:'')+', '+dt(Date.now()),M,y);head();c.lines.forEach(l=>{ft(600,27,INK);const nm=wrap(l.name,440),h=nm.length*36+26;if(y+h>H-M-140){np();head()}ft(600,27,INK);y+=44;nm.forEach((s,i)=>txt(s,M,y+i*36));ft(400,26,INK);txt(qf.format(l.qty)+' '+l.unit,780,y,'right');txt(nf.format(l.price),970,y,'right');ft(600,27,INK);txt(nf.format(l.price*l.qty),W-M,y,'right');y+=(nm.length-1)*36+18;g.fillStyle='#D3DCE2';g.fillRect(M,y,W-2*M,2)});if(y+120>H-M)np();y+=70;ft(600,30,MU);txt('Razem',M,y);ft(800,52,'#0B6B6E');txt(money(total(c)),W-M,y+4,'right');const blob=await buildPdf(pages);const fn=((c.name||'').replace(/[^a-z0-9ąćęłńóśźż _-]+/gi,'').trim().slice(0,80)||'kalkulacja')+'.pdf';PDFR={blob,fn};try{await sendPdf()}catch(e){if(!e||e.name==='AbortError'||e.code==='declined')return;if(e.name==='NotAllowedError'){ui.sheet={type:'pdf'};render();return}toast('Nie udało się zapisać PDF.')}}catch(e){toast('Nie udało się utworzyć PDF.')}}
+const menuView=()=>{if(!ui.menu)return '';const arch=S.calcs.filter(c=>c.status==='archived').length;return `<div class="scrim" data-act="closeMenu" data-scrim style="justify-content:flex-end;align-items:stretch"><aside class="drawer" role="dialog" aria-modal="true" aria-label="Menu"><div class="row" style="align-items:center"><h2 style="margin:0">Menu</h2><button class="x" data-act="closeMenu" aria-label="Zamknij menu" style="margin:0">×</button></div><div class="lbl" style="margin-top:22px">Moje dane</div><p class="sub" style="margin-bottom:10px">Dane wykonawcy pojawiają się w każdym PDF-ie, nad tabelą kosztów.</p><button class="add" style="margin-top:0" data-act="editMe">Edytuj moje dane</button><div class="lbl" style="margin-top:22px">Kopia zapasowa</div><p class="sub" style="margin-bottom:10px">Eksport zapisuje wszystko, co utworzyłeś: kalkulacje (także zarchiwizowane), presety, cenniki, zestawy, własne jednostki i symbol waluty. Import zastępuje wszystkie dane w aplikacji danymi z pliku.</p><p class="hint" style="margin:0 0 14px">W aplikacji teraz: kalkulacje ${S.calcs.length} (zarchiwizowane: ${arch}), presety ${S.presets.length}, cenniki ${S.sets.length}, zestawy ${S.bundles.length}.</p><button class="primary" style="margin-top:0" data-act="exportData">Eksportuj wszystkie dane</button><button class="add" data-act="importData">Importuj dane</button><input type="file" id="impfile" hidden></aside></div>`};
+const clientBox=c=>{const f=(k,l)=>`<label class="fld">${l}<input data-cl="${k}" value="${esc(c.client[k]||'')}"></label>`;return `<details class="box" id="clbox"${ui.clOpen?' open':''}><summary>Dane klienta${c.client.name?': '+esc(c.client.name):''}</summary>${f('name','Nazwa / firma')}${f('address','Adres')}${f('nip','NIP')}${f('phone','Telefon')}${f('email','E-mail')}</details>`};
+const vatBox=c=>`<div class="lbl" style="margin-top:22px">Stawka VAT</div><div class="chips">${[['','Brak'],['0','0%'],['5','5%'],['8','8%'],['23','23%']].map(([v,l])=>`<button class="rs" data-act="vat" data-v="${v}" data-vatchip aria-pressed="${(v===''?null:+v)===c.vat}">${l}</button>`).join('')}</div><label class="curbox">Inna stawka <input data-vatin inputmode="decimal" value="${c.vat??''}" placeholder="np. 7" aria-label="Stawka VAT w procentach"> %</label><div id="sumbox" class="sumbox"${c.vat==null?' hidden':''}><div class="row"><span>Suma netto</span><b class="num" id="net">${money(total(c))}</b></div><div class="row"><span id="vatl">VAT ${c.vat==null?'':pct(c.vat)}%</span><b class="num" id="vatv">${money(vatOf(c))}</b></div></div>`;
+const noteBox=c=>`<label class="fld" style="margin-top:14px">Uwagi do oferty<textarea id="cnote" rows="3" placeholder="np. termin realizacji, warunki płatności">${esc(c.note||'')}</textarea></label>`;
+const updTotals=c=>{$('#tot').textContent=money(gross(c));$('#totl').textContent=c.vat==null?'Razem':'Razem brutto';const b=$('#sumbox');if(b){b.hidden=c.vat==null;$('#net').textContent=money(total(c));$('#vatl').textContent='VAT '+(c.vat==null?'':pct(c.vat))+'%';$('#vatv').textContent=money(vatOf(c))}};
+const meSheet=()=>{const m=S.me||{},f=(k,l)=>`<label class="fld">${l}<input data-me="${k}" value="${esc(m[k]||'')}"></label>`;return `<h2>Moje dane</h2><p class="sub">Pojawiają się w PDF-ie nad tabelą kosztów.</p>${f('name','Nazwa / firma')}${f('address','Adres')}${f('nip','NIP')}${f('phone','Telefon')}${f('email','E-mail')}<label class="fld">Domyślna stawka VAT dla nowych kalkulacji (%)<input data-me="vat" inputmode="decimal" value="${m.vat??''}" placeholder="puste = bez VAT"></label><button class="primary" data-act="saveMe">Zapisz</button><button class="ghost" data-act="closeSheet">Anuluj</button>`};
+const pdfSheet=()=>`<h2>PDF jest gotowy</h2><p class="sub">Dotknij, aby zapisać go w Plikach lub udostępnić.</p><button class="primary" data-act="sharePdf">Zapisz lub udostępnij PDF</button><button class="add" data-act="sharePdf" data-dl="1">Pobierz plik</button><button class="ghost" data-act="closeSheet" style="display:block">Zamknij</button>`;
+async function exportPdf(){
+  const c=getCalc();if(!c)return;toast('Przygotowuję PDF…');
+  try{await document.fonts.load('600 20px Bricolage Grotesque','złąęćńóśźż')}catch(e){}
+  try{
+    const W=1240,H=1754,M=100,INK='#13232D',MU='#5A6A75',ACC='#0B6B6E',pages=[],qf=new Intl.NumberFormat('pl-PL',{maximumFractionDigits:3});
+    let g,y;
+    const np=()=>{const cv=document.createElement('canvas');cv.width=W;cv.height=H;g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);pages.push(cv);y=M};
+    const ft=(w,s,col)=>{g.font=w+' '+s+'px Bricolage Grotesque,system-ui,sans-serif';g.fillStyle=col};
+    const txt=(s,x,yy,al)=>{g.textAlign=al||'left';g.fillText(s,x,yy)};
+    const wrap=(t,mw)=>{const out=[];let cur='';for(const w of String(t).split(' ')){const x=cur?cur+' '+w:w;if(g.measureText(x).width>mw&&cur){out.push(cur);cur=w}else cur=x}out.push(cur);return out};
+    const room=h=>{if(y+h>H-M){np();return true}return false};
+    const head=()=>{y+=64;ft(600,22,MU);txt('Pozycja',M,y);txt('Ilość',780,y,'right');txt('Cena jedn.',970,y,'right');txt('Kwota',W-M,y,'right');y+=14;g.fillStyle=INK;g.fillRect(M,y,W-2*M,3)};
+    np();
+    ft(800,52,INK);wrap(c.name||'Kalkulacja bez nazwy',W-2*M).forEach(s=>{y+=62;txt(s,M,y)});
+    const rs=S.sets.find(s=>s.id===c.set);
+    ft(400,24,MU);y+=40;txt(ST[c.status]+', cennik '+(rs?rs.name:'')+', '+dt(Date.now()),M,y);
+    const party=o=>[o.name,o.address,o.nip&&'NIP '+o.nip,o.phone,o.email].filter(Boolean);
+    const A=party(S.me||{}),B=party(c.client||{});
+    if(A.length||B.length){
+      const cw=(W-2*M)/2-20;ft(400,25,INK);
+      const bl=[['Wykonawca',A,M],['Klient',B,M+cw+40]].map(([lab,arr,x])=>({lab,x,ls:arr.flatMap(s=>wrap(s,cw))}));
+      const n=Math.max(...bl.map(b=>b.ls.length));
+      y+=56;room(44+n*34);
+      bl.forEach(b=>{ft(600,22,MU);txt(b.lab,b.x,y);ft(400,25,INK);b.ls.forEach((s,i)=>txt(s,b.x,y+38+i*34))});
+      y+=38+(n-1)*34;
+    }
+    head();
+    c.lines.forEach(l=>{ft(600,27,INK);const nm=wrap(l.name,440),h=nm.length*36+26;if(y+h>H-M-140){np();head()}ft(600,27,INK);y+=44;nm.forEach((s,i)=>txt(s,M,y+i*36));ft(400,26,INK);txt(qf.format(l.qty)+' '+l.unit,780,y,'right');txt(nf.format(l.price),970,y,'right');ft(600,27,INK);txt(nf.format(r2(l.price*l.qty)),W-M,y,'right');y+=(nm.length-1)*36+18;g.fillStyle='#D3DCE2';g.fillRect(M,y,W-2*M,2)});
+    const has=c.vat!=null;
+    y+=24;room(has?200:120);
+    if(has){
+      ft(400,27,MU);y+=46;txt('Suma netto',M,y);ft(600,27,INK);txt(money(total(c)),W-M,y,'right');
+      ft(400,27,MU);y+=44;txt('VAT '+pct(c.vat)+'%',M,y);ft(600,27,INK);txt(money(vatOf(c)),W-M,y,'right');
+      y+=18;g.fillStyle=INK;g.fillRect(M,y,W-2*M,3);
+    }
+    y+=has?62:70;ft(600,30,MU);txt(has?'Razem brutto':'Razem',M,y);ft(800,52,ACC);txt(money(gross(c)),W-M,y+4,'right');
+    const note=(c.note||'').trim();
+    if(note){
+      y+=70;room(120);ft(600,22,MU);txt('Uwagi',M,y);ft(400,26,INK);
+      note.split('\n').forEach(q=>{(q.trim()?wrap(q,W-2*M):['']).forEach(s=>{if(room(44))ft(400,26,INK);y+=38;txt(s,M,y)})});
+    }
+    const blob=await buildPdf(pages);
+    const fn=((c.name||'').replace(/[^a-z0-9ąćęłńóśźż _-]+/gi,'').trim().slice(0,80)||'kalkulacja')+'.pdf';
+    PDFR={blob,fn};
+    try{await sendPdf()}catch(e){if(!e||e.name==='AbortError'||e.code==='declined')return;if(e.name==='NotAllowedError'){ui.sheet={type:'pdf'};render();return}toast('Nie udało się zapisać PDF.')}
+  }catch(e){toast('Nie udało się utworzyć PDF.')}
+}
+
 $('#app').addEventListener('change',e=>{if(e.target.id==='sdef'){applyNames();setDefault(e.target.value);render();return}const f=e.target.id==='impfile'&&e.target.files[0];if(f){const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result),d=o&&o.app==='wycennik'&&o.data;const ok=d&&Array.isArray(d.presets)&&Array.isArray(d.calcs)&&d.calcs.every(c=>c&&Array.isArray(c.lines))&&d.presets.every(x=>x&&x.id)&&['sets','units','bundles'].every(k=>d[k]===undefined||Array.isArray(d[k]));if(!ok)throw 0;ui.menu=false;ui.sheet={type:'import',data:d,date:o.exported};render()}catch(x){toast('To nie jest poprawna kopia zapasowa Wycennika.')}};r.onerror=()=>toast('Nie udało się odczytać pliku.');r.readAsText(f);e.target.value=''}if(e.target.id==='pu'){const nw=e.target.value==='__new';$('#pun-w').hidden=!nw;if(nw)$('#pun').focus()}});
 $('#app').addEventListener('click',e=>{
   const t=e.target.closest('[data-act]');if(!t)return;
@@ -263,9 +322,13 @@ $('#app').addEventListener('input',e=>{
     const c=getCalc(),l=c.lines.find(x=>x.id===t.dataset.qty);
     l.qty=num(t.value);touch(c);
     $('#lt-'+l.id).textContent=money(l.price*l.qty);
-    $('#tot').textContent=money(total(c));
-  }else if(t.dataset.cur!==undefined){S.cur=t.value.trim()||'zł';save()}
+    updTotals(c);
+  }else if(t.id==='cnote'){const c=getCalc();c.note=t.value;touch(c)}
+  else if(t.dataset.cl){const c=getCalc();c.client[t.dataset.cl]=t.value;touch(c)}
+  else if(t.dataset.vatin!==undefined){const c=getCalc(),v=t.value.trim();c.vat=v===''?null:Math.min(100,num(v));touch(c);updTotals(c);document.querySelectorAll('[data-vatchip]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.v===''?null:+b.dataset.v)===c.vat)))}
+  else if(t.dataset.cur!==undefined){S.cur=t.value.trim()||'zł';save()}
 });
+$('#app').addEventListener('toggle',e=>{if(e.target.id==='clbox')ui.clOpen=e.target.open},true);
 render();
 </script>
 </body>
